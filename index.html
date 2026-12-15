@@ -1,0 +1,2270 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>신김치 작업실</title>
+    <!-- 감성 타이틀용 Gowun Batang + 깔끔한 UI용 SUIT 폰트 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css" rel="stylesheet">
+    <style>
+        /* ==========================================================================
+           1. 기본 리셋 및 깊은 남색 밤하늘 배경
+           ========================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100vw;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background: linear-gradient(180deg, #070b18 0%, #0c1327 52%, #111b36 100%);
+            color: #f8fafc;
+            font-family: 'SUIT Variable', 'SUIT', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+            letter-spacing: -0.02em;
+            line-height: 1.4;
+            display: flex;
+            flex-direction: column;
+            user-select: none;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ==========================================================================
+           2. 은은한 밤하늘, 대각선 은하수, 여린 별자리 레이어
+           ========================================================================== */
+        .sky-backdrop {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .milky-way {
+            position: absolute;
+            top: -28%;
+            left: -24%;
+            width: 150%;
+            height: 150%;
+            background:
+                radial-gradient(ellipse 68% 20% at 50% 42%, rgba(165, 180, 252, 0.13) 0%, rgba(129, 140, 248, 0.05) 46%, transparent 76%),
+                radial-gradient(ellipse 46% 11% at 52% 44%, rgba(254, 240, 138, 0.07) 0%, transparent 72%);
+            transform: rotate(-27deg);
+            filter: blur(11px);
+        }
+
+        .constellation-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.3;
+        }
+
+        .constellation-line {
+            stroke: rgba(255, 248, 220, 0.13);
+            stroke-width: 0.8;
+            stroke-dasharray: 2.5 3.5;
+            fill: none;
+        }
+
+        .constellation-star {
+            fill: rgba(254, 249, 195, 0.65);
+            filter: drop-shadow(0 0 2px rgba(254, 240, 138, 0.45));
+        }
+
+        #stars-layer, #shooting-stars-layer {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.18; transform: scale(0.85); }
+            50% { opacity: 0.88; transform: scale(1.12); }
+        }
+
+        @keyframes shoot {
+            0% {
+                transform: translate3d(0, 0, 0) rotate(-35deg);
+                opacity: 0.88;
+            }
+            100% {
+                transform: translate3d(-440px, 310px, 0) rotate(-35deg);
+                opacity: 0;
+            }
+        }
+
+        .shooting-star {
+            position: absolute;
+            width: 84px;
+            height: 1.5px;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.85) 0%, rgba(254, 240, 138, 0.4) 45%, transparent 100%);
+            border-radius: 999px;
+            animation: shoot 1.6s ease-out forwards;
+        }
+
+        /* ==========================================================================
+           3. 최상단 고정 헤더 ('신김치 작업실' + 매일 자정 리셋 작업 시간 타이머)
+           ========================================================================== */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 16px 16px 10px;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .studio-title {
+            font-family: 'Gowun Batang', Georgia, serif;
+            font-size: clamp(1.32rem, 4.8vw, 1.66rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #fef08a;
+            text-shadow:
+                0 0 20px rgba(251, 191, 36, 0.44),
+                0 2px 6px rgba(0, 0, 0, 0.78);
+            white-space: nowrap;
+        }
+
+        .work-timer-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(165, 180, 252, 0.25);
+            background: rgba(15, 23, 42, 0.82);
+            color: #cbd5e1;
+            font-size: 0.82rem;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+            transition: all 0.25s ease;
+            white-space: nowrap;
+        }
+
+        .work-timer-pill.running {
+            border-color: rgba(252, 211, 77, 0.62);
+            background: rgba(38, 30, 16, 0.88);
+            color: #fef08a;
+            box-shadow: 0 0 18px rgba(251, 191, 36, 0.24);
+        }
+
+        .timer-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #64748b;
+            transition: all 0.25s ease;
+        }
+
+        .work-timer-pill.running .timer-dot {
+            background: #fbbf24;
+            box-shadow: 0 0 8px #fbbf24;
+            animation: pulseDot 1.6s ease-in-out infinite;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.8); }
+        }
+
+        .timer-label {
+            color: #94a3b8;
+            font-weight: 500;
+            font-size: 0.76rem;
+        }
+
+        .work-timer-pill.running .timer-label {
+            color: #fde68a;
+            opacity: 0.88;
+        }
+
+        /* ==========================================================================
+           4. 메인 작업실 영역 & 회색 테두리 없는 깔끔한 아치형 창문
+           ========================================================================== */
+        .studio-main {
+            position: relative;
+            z-index: 10;
+            flex: 1;
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 4px 12px 28px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .room-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stage-box {
+            position: relative;
+            width: 100%;
+            border-radius: 24px;
+            background: linear-gradient(180deg, rgba(6, 10, 24, 0.92) 0%, rgba(11, 17, 36, 0.96) 72%, rgba(6, 10, 22, 0.99) 100%);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            box-shadow: 0 24px 56px rgba(2, 6, 23, 0.84);
+            padding: 24px 6px 0;
+            overflow: hidden;
+        }
+
+        /* 회색 직사각형 배경 없이 아치 곡선 창틀만 깔끔하게 렌더링되는 창문 */
+        .studio-window {
+            position: absolute;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 112px;
+            height: 78px;
+            border-radius: 56px 56px 14px 14px;
+            border: 2px solid rgba(30, 41, 59, 0.95);
+            box-shadow:
+                0 6px 20px rgba(0, 0, 0, 0.65),
+                inset 0 0 12px rgba(9, 13, 26, 0.45);
+            z-index: 12;
+            overflow: hidden;
+            cursor: pointer;
+            background-color: transparent;
+            -webkit-mask-image: -webkit-radial-gradient(white, black);
+            transition: background 0.8s ease;
+        }
+
+        .studio-window.sky-sunrise {
+            background: linear-gradient(180deg, #28244d 0%, #7c527a 52%, #e69d73 100%);
+        }
+        .studio-window.sky-noon {
+            background: linear-gradient(180deg, #2b589c 0%, #5689c7 56%, #9ac3eb 100%);
+        }
+        .studio-window.sky-sunset {
+            background: linear-gradient(180deg, #241b47 0%, #8c3d52 48%, #d96b38 100%);
+        }
+        .studio-window.sky-night {
+            background: linear-gradient(180deg, #070c1f 0%, #101d42 62%, #1a2d61 100%);
+        }
+
+        .window-mullion-v {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 2px;
+            margin-left: -1px;
+            background: rgba(15, 23, 42, 0.72);
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .window-mullion-h {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 54%;
+            height: 2px;
+            margin-top: -1px;
+            background: rgba(15, 23, 42, 0.72);
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .window-glass-glare {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 42%, transparent 44%);
+            z-index: 6;
+            pointer-events: none;
+        }
+
+        @keyframes cloudDrift {
+            0% { transform: translateX(-14px); }
+            50% { transform: translateX(14px); }
+            100% { transform: translateX(-14px); }
+        }
+
+        @keyframes rainFall {
+            0% { transform: translate(6px, -16px); opacity: 0; }
+            25% { opacity: 0.75; }
+            100% { transform: translate(-10px, 84px); opacity: 0; }
+        }
+
+        @keyframes snowFall {
+            0% { transform: translate(0, -10px); opacity: 0; }
+            25% { opacity: 0.9; }
+            50% { transform: translate(5px, 38px); }
+            100% { transform: translate(-4px, 84px); opacity: 0; }
+        }
+
+        .win-raindrop {
+            position: absolute;
+            width: 1.4px;
+            height: 9px;
+            background: linear-gradient(180deg, transparent, rgba(224, 242, 254, 0.85));
+            border-radius: 99px;
+            transform: rotate(14deg);
+            animation: rainFall 0.9s linear infinite;
+            z-index: 4;
+        }
+
+        .win-snowflake {
+            position: absolute;
+            width: 3.5px;
+            height: 3.5px;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 50%;
+            box-shadow: 0 0 4px rgba(255, 255, 255, 0.8);
+            animation: snowFall 2.8s ease-in-out infinite;
+            z-index: 4;
+        }
+
+        /* ==========================================================================
+           5. 서로 마주 보는 가로 2인 좌석 배치 (중앙 여백 확보로 모니터 겹침 방지)
+           ========================================================================== */
+        .seats-row {
+            position: relative;
+            z-index: 5;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: end;
+            width: 100%;
+            gap: 14px;
+        }
+
+        .seat-slot {
+            position: relative;
+            width: 100%;
+            min-width: 0;
+            height: 228px;
+            border-radius: 18px;
+            padding: 8px 4px 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            cursor: pointer;
+            transition: all 0.45s ease;
+            border: 1px solid transparent;
+            background: radial-gradient(circle at 50% 72%, rgba(15, 23, 42, 0.14) 0%, rgba(2, 6, 23, 0.65) 100%);
+            overflow: hidden;
+        }
+
+        .seat-slot:hover {
+            border-color: rgba(252, 211, 77, 0.36);
+        }
+
+        .seat-slot.occupied {
+            background:
+                radial-gradient(ellipse 92% 80% at 50% 68%, rgba(254, 240, 138, 0.34) 0%, rgba(251, 191, 36, 0.16) 46%, rgba(251, 191, 36, 0.04) 78%, transparent 100%);
+            box-shadow: inset 0 -26px 46px rgba(251, 191, 36, 0.2);
+        }
+
+        .empty-badge-wrap {
+            position: absolute;
+            top: 48%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .empty-badge {
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid rgba(165, 180, 252, 0.34);
+            color: #cbd5e1;
+            font-size: 0.82rem;
+            font-weight: 600;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .seat-slot:hover .empty-badge {
+            background: #fbbf24;
+            color: #090d16;
+            border-color: #fde68a;
+            font-weight: 700;
+        }
+
+        .desk-items-row {
+            width: 100%;
+            display: flex;
+            flex-direction: row;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 2px;
+            padding: 0 2px;
+            pointer-events: none;
+        }
+
+        .empty-silhouette-group {
+            opacity: 0.26;
+            filter: brightness(0.6);
+            transition: opacity 0.25s ease;
+        }
+
+        .seat-slot:hover .empty-silhouette-group {
+            opacity: 0.48;
+        }
+
+        .empty-chair {
+            width: 38%;
+            max-width: 54px;
+            height: 48px;
+            border-radius: 16px 16px 0 0;
+            background: #0f172a;
+            border-top: 1px solid rgba(71, 85, 105, 0.55);
+            border-left: 1px solid rgba(71, 85, 105, 0.45);
+            border-right: 1px solid rgba(71, 85, 105, 0.45);
+        }
+
+        /* 모니터 & 액정 타블렛 */
+        .monitor-unit {
+            position: relative;
+            width: 38%;
+            max-width: 84px;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .monitor-screen {
+            width: 100%;
+            max-width: 54px;
+            height: 40px;
+            border-radius: 8px;
+            background: #090d1a;
+            border: 2px solid #263147;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .monitor-screen.off {
+            align-items: center;
+            justify-content: center;
+            color: #334155;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+        }
+
+        .seat-right .monitor-screen.on {
+            border-color: #cbd5e1;
+            transform: perspective(220px) rotateY(14deg);
+            box-shadow:
+                0 0 16px rgba(254, 240, 138, 0.44),
+                0 0 28px rgba(186, 230, 253, 0.26);
+        }
+
+        .seat-left .monitor-screen.on {
+            border-color: #cbd5e1;
+            transform: perspective(220px) rotateY(-14deg);
+            box-shadow:
+                0 0 16px rgba(254, 240, 138, 0.44),
+                0 0 28px rgba(186, 230, 253, 0.26);
+        }
+
+        .monitor-topbar {
+            height: 7px;
+            background: #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 2.5px;
+            padding: 0 4px;
+        }
+
+        .dot {
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+        }
+
+        .monitor-canvas {
+            flex: 1;
+            background: #fffdf7;
+            padding: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .monitor-neck {
+            width: 6px;
+            height: 5px;
+            background: #475569;
+        }
+
+        .monitor-base {
+            width: 22px;
+            height: 4px;
+            border-radius: 999px;
+            background: #475569;
+        }
+
+        .tablet-pad {
+            width: 32px;
+            height: 5px;
+            border-radius: 4px 4px 0 0;
+            background: #1e293b;
+            border-top: 1.5px solid #fde047;
+            box-shadow: 0 0 8px rgba(253, 224, 71, 0.55);
+        }
+
+        /* 캐릭터 & 머리 위 작가명 & 스탠드 */
+        .character-zone {
+            position: relative;
+            width: 58%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 4;
+            flex-shrink: 0;
+        }
+
+        .head-nametag {
+            margin-bottom: 3px;
+            padding: 2.5px 10px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid rgba(253, 224, 71, 0.68);
+            color: #fef08a;
+            font-size: 0.73rem;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+            max-width: 78px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .seat-left .head-nametag {
+            margin-left: 10px;
+        }
+
+        .seat-right .head-nametag {
+            margin-right: 10px;
+        }
+
+        .character-body-row {
+            position: relative;
+            width: 100%;
+            display: flex;
+            flex-direction: row;
+            align-items: flex-end;
+        }
+
+        .seat-left .character-body-row {
+            justify-content: flex-start;
+        }
+
+        .seat-right .character-body-row {
+            justify-content: flex-end;
+        }
+
+        .character-avatar {
+            position: relative;
+            width: 68px;
+            height: 68px;
+            margin-bottom: -3px;
+            z-index: 4;
+            flex-shrink: 0;
+            filter: drop-shadow(0 0 10px rgba(254, 240, 138, 0.34));
+        }
+
+        .seat-left .character-avatar {
+            transform: scaleX(1);
+        }
+
+        .seat-right .character-avatar {
+            transform: scaleX(-1);
+        }
+
+        .lamp-wrap {
+            position: relative;
+            width: 24px;
+            height: 48px;
+            margin-bottom: 1px;
+            z-index: 2;
+            flex-shrink: 0;
+        }
+
+        .seat-left .lamp-wrap {
+            margin-right: -10px;
+            transform: scaleX(1);
+        }
+
+        .seat-right .lamp-wrap {
+            margin-left: -10px;
+            transform: scaleX(-1);
+        }
+
+        .lamp-cone {
+            position: absolute;
+            top: 9px;
+            left: -6px;
+            width: 112px;
+            height: 136px;
+            background: radial-gradient(ellipse at 36% 0%, rgba(254, 249, 195, 0.76) 0%, rgba(253, 224, 71, 0.35) 44%, rgba(251, 191, 36, 0.12) 70%, transparent 84%);
+            clip-path: polygon(22% 0%, 48% 0%, 100% 100%, 0% 100%);
+            pointer-events: none;
+            filter: blur(1px);
+        }
+
+        .lamp-bulb-glow {
+            position: absolute;
+            top: 8px;
+            left: 10px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #fef9c3;
+            box-shadow: 0 0 18px 7px rgba(254, 240, 138, 0.98);
+            pointer-events: none;
+        }
+
+        /* ==========================================================================
+           6. 모니터 화면 위 실시간 크로키 드로잉 루프 애니메이션
+           ========================================================================== */
+        @keyframes sketchLoop1 {
+            0% { stroke-dashoffset: 200; opacity: 0; }
+            10% { opacity: 1; }
+            46% { stroke-dashoffset: 0; opacity: 1; }
+            64% { stroke-dashoffset: 0; opacity: 1; }
+            80% { stroke-dashoffset: 0; opacity: 0; }
+            100% { stroke-dashoffset: 200; opacity: 0; }
+        }
+
+        @keyframes sketchLoop2 {
+            0%, 44% { stroke-dashoffset: 200; opacity: 0; }
+            54% { opacity: 1; }
+            84% { stroke-dashoffset: 0; opacity: 1; }
+            95% { stroke-dashoffset: 0; opacity: 0; }
+            100% { stroke-dashoffset: 200; opacity: 0; }
+        }
+
+        .sketch-path-a {
+            fill: none;
+            stroke: #f59e0b;
+            stroke-width: 2.6;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 200;
+            animation: sketchLoop1 6.8s ease-in-out infinite;
+        }
+
+        .sketch-path-b {
+            fill: none;
+            stroke: #6366f1;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 200;
+            animation: sketchLoop2 6.8s ease-in-out infinite;
+        }
+
+        /* ==========================================================================
+           7. 상태별 캐릭터 모션 & 피어오르는 이펙트 애니메이션
+           ========================================================================== */
+        @keyframes floatUpFade1 {
+            0% {
+                transform: translate(0, 6px) scale(0.9);
+                opacity: 0;
+            }
+            22% {
+                opacity: 1;
+            }
+            80% {
+                opacity: 0.92;
+            }
+            100% {
+                transform: translate(-3px, -22px) scale(1.03);
+                opacity: 0;
+            }
+        }
+
+        @keyframes floatUpFade2 {
+            0%, 42% {
+                transform: translate(0, 6px) scale(0.9);
+                opacity: 0;
+            }
+            62% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 0.88;
+            }
+            100% {
+                transform: translate(3px, -24px) scale(1.03);
+                opacity: 0;
+            }
+        }
+
+        .effect-particles {
+            position: absolute;
+            bottom: 88px;
+            width: 96px;
+            height: 48px;
+            pointer-events: none;
+            z-index: 9;
+        }
+
+        .seat-left .effect-particles {
+            right: 10px;
+        }
+
+        .seat-right .effect-particles {
+            left: 10px;
+        }
+
+        .effect-word {
+            position: absolute;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #fef08a;
+            text-shadow: 0 0 8px rgba(251, 191, 36, 0.75), 0 2px 4px rgba(0, 0, 0, 0.9);
+            white-space: nowrap;
+        }
+
+        .effect-word.search-color {
+            color: #bae6fd;
+            text-shadow: 0 0 8px rgba(56, 189, 248, 0.75), 0 2px 4px rgba(0, 0, 0, 0.9);
+        }
+
+        .effect-word.rest-color {
+            color: #a7f3d0;
+            text-shadow: 0 0 8px rgba(52, 211, 153, 0.75), 0 2px 4px rgba(0, 0, 0, 0.9);
+        }
+
+        .effect-word.w1 {
+            left: 4px;
+            bottom: 4px;
+            animation: floatUpFade1 2.8s ease-out infinite;
+        }
+
+        .effect-word.w2 {
+            right: 2px;
+            bottom: 0px;
+            animation: floatUpFade2 2.8s ease-out infinite;
+        }
+
+        @keyframes drawArm {
+            0%, 100% { transform: rotate(-7deg) translateX(0px); }
+            50% { transform: rotate(10deg) translateX(3px); }
+        }
+
+        @keyframes workBob {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(1.8px); }
+        }
+
+        @keyframes searchNod {
+            0%, 100% { transform: rotate(0deg) translateY(0); }
+            35% { transform: rotate(5deg) translateY(2px); }
+            70% { transform: rotate(-3deg) translateY(0); }
+        }
+
+        @keyframes searchHand {
+            0%, 100% { transform: translateY(0) rotate(-4deg); }
+            50% { transform: translateY(-3px) rotate(6deg); }
+        }
+
+        @keyframes restSway {
+            0%, 100% { transform: rotate(-2deg) translateY(0); }
+            50% { transform: rotate(3.5deg) translateY(3px); }
+        }
+
+        @keyframes mugLift {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+
+        .anim-work-arm {
+            transform-origin: 68px 84px;
+            animation: drawArm 0.42s ease-in-out infinite;
+        }
+
+        .anim-work-body {
+            animation: workBob 0.84s ease-in-out infinite;
+        }
+
+        .anim-search-body {
+            transform-origin: 58px 100px;
+            animation: searchNod 1.8s ease-in-out infinite;
+        }
+
+        .anim-search-arm {
+            transform-origin: 68px 84px;
+            animation: searchHand 1.6s ease-in-out infinite;
+        }
+
+        .anim-rest-body {
+            transform-origin: 58px 105px;
+            animation: restSway 3.2s ease-in-out infinite;
+        }
+
+        .anim-rest-arm {
+            animation: mugLift 3.2s ease-in-out infinite;
+        }
+
+        /* ==========================================================================
+           8. 긴 원목 공동 작업 테이블
+           ========================================================================== */
+        .shared-desk-wrap {
+            position: relative;
+            z-index: 6;
+            width: 100%;
+        }
+
+        .shared-desk-top {
+            width: 100%;
+            height: 20px;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #1c1917 0%, #292524 50%, #1c1917 100%);
+            border-top: 1px solid rgba(100, 116, 139, 0.25);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75);
+            transition: all 0.45s ease;
+        }
+
+        .shared-desk-top.lit-left {
+            background: linear-gradient(90deg, #b45309 0%, #d97706 42%, #292524 72%, #1c1917 100%);
+            border-top-color: rgba(254, 240, 138, 0.78);
+            box-shadow: -30px -6px 28px rgba(251, 191, 36, 0.36), 0 10px 24px rgba(0, 0, 0, 0.75);
+        }
+
+        .shared-desk-top.lit-right {
+            background: linear-gradient(90deg, #1c1917 0%, #292524 28%, #d97706 58%, #b45309 100%);
+            border-top-color: rgba(254, 240, 138, 0.78);
+            box-shadow: 30px -6px 28px rgba(251, 191, 36, 0.36), 0 10px 24px rgba(0, 0, 0, 0.75);
+        }
+
+        .shared-desk-top.lit-both {
+            background: linear-gradient(90deg, #92400e 0%, #f59e0b 50%, #92400e 100%);
+            border-top-color: #fef9c3;
+            box-shadow: 0 -8px 36px rgba(253, 224, 71, 0.56), 0 10px 24px rgba(0, 0, 0, 0.75);
+        }
+
+        .shared-desk-legs {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 28px;
+        }
+
+        .desk-leg {
+            width: 14px;
+            height: 18px;
+            background: #141210;
+            border-left: 1px solid rgba(120, 113, 108, 0.25);
+            border-right: 1px solid rgba(120, 113, 108, 0.25);
+            border-radius: 0 0 6px 6px;
+        }
+
+        /* ==========================================================================
+           9. 외곽 큰 테두리 없는 깔끔한 하단 컨트롤 영역 (앉은 자리만 노출, 1줄 고정)
+           ========================================================================== */
+        .controls-row {
+            display: flex;
+            flex-direction: row;
+            gap: 12px;
+            margin-top: 14px;
+            width: 100%;
+        }
+
+        .controls-row.empty-all {
+            display: none;
+        }
+
+        .seat-control-strip {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .seat-control-strip.hidden {
+            display: none;
+        }
+
+        .status-btn-group {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        .status-btn {
+            padding: 8px 6px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            background: rgba(15, 23, 42, 0.72);
+            color: #94a3b8;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            word-break: keep-all;
+            transition: all 0.2s ease;
+        }
+
+        .status-btn:hover {
+            color: #e2e8f0;
+            border-color: rgba(148, 163, 184, 0.42);
+        }
+
+        .status-btn:active {
+            transform: scale(0.96);
+        }
+
+        .status-btn.active-work {
+            background: rgba(251, 191, 36, 0.22);
+            border-color: #fcd34d;
+            color: #fef08a;
+            box-shadow: 0 0 12px rgba(251, 191, 36, 0.25);
+        }
+
+        .status-btn.active-search {
+            background: rgba(56, 189, 248, 0.22);
+            border-color: #7dd3fc;
+            color: #e0f2fe;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+        }
+
+        .status-btn.active-rest {
+            background: rgba(52, 211, 153, 0.22);
+            border-color: #6ee7b7;
+            color: #d1fae5;
+            box-shadow: 0 0 12px rgba(52, 211, 153, 0.25);
+        }
+
+        .sub-actions-row {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .mini-link-btn {
+            background: rgba(15, 23, 42, 0.58);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            color: #cbd5e1;
+            font-family: inherit;
+            font-size: 0.74rem;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 6px 8px;
+            border-radius: 999px;
+            text-align: center;
+            white-space: nowrap;
+            word-break: keep-all;
+            transition: all 0.18s ease;
+        }
+
+        .mini-link-btn:hover {
+            border-color: rgba(253, 224, 71, 0.5);
+            color: #fde68a;
+        }
+
+        .mini-link-btn.leave {
+            color: #fda4af;
+            border-color: rgba(251, 113, 133, 0.24);
+        }
+
+        .mini-link-btn.leave:hover {
+            background: rgba(244, 63, 94, 0.16);
+            border-color: rgba(251, 113, 133, 0.55);
+        }
+
+        /* ==========================================================================
+           10. 캐릭터 & 작가명 선택 모달 (모바일 입력 확대 방지)
+           ========================================================================== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(2, 6, 23, 0.82);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-box {
+            position: relative;
+            width: 100%;
+            max-width: 368px;
+            border-radius: 24px;
+            background: linear-gradient(180deg, #131c3d 0%, #0d142c 100%);
+            border: 1px solid rgba(252, 211, 77, 0.42);
+            padding: 22px 18px 20px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.88);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            background: rgba(15, 23, 42, 0.85);
+            color: #94a3b8;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-heading {
+            text-align: center;
+            font-size: 1.06rem;
+            font-weight: 700;
+            color: #fde68a;
+            margin-bottom: 14px;
+        }
+
+        .char-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .char-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px 4px;
+            border-radius: 16px;
+            border: 2px solid #26334d;
+            background: rgba(15, 23, 42, 0.78);
+            color: #e2e8f0;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .char-btn.selected {
+            border-color: #fcd34d;
+            background: rgba(251, 191, 36, 0.2);
+            transform: scale(1.04);
+            box-shadow: 0 0 14px rgba(251, 191, 36, 0.25);
+        }
+
+        .char-preview {
+            width: 46px;
+            height: 46px;
+            margin-bottom: 4px;
+        }
+
+        .char-name {
+            font-size: 0.76rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .name-input-wrap {
+            margin-bottom: 16px;
+        }
+
+        .name-input {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 14px;
+            border: 1px solid rgba(165, 180, 252, 0.35);
+            background: #070b19;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 600;
+            text-align: center;
+            outline: none;
+        }
+
+        .name-input:focus {
+            border-color: #fcd34d;
+        }
+
+        .error-text {
+            display: none;
+            text-align: center;
+            color: #fb7185;
+            font-size: 0.76rem;
+            margin-top: 6px;
+        }
+
+        .error-text.show {
+            display: block;
+        }
+
+        .modal-actions {
+            display: flex;
+            flex-direction: row;
+            gap: 8px;
+        }
+
+        .btn-leave {
+            display: none;
+            padding: 11px 14px;
+            border-radius: 14px;
+            border: 1px solid rgba(251, 113, 133, 0.45);
+            background: rgba(244, 63, 94, 0.18);
+            color: #fecdd3;
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-leave.show {
+            display: block;
+        }
+
+        .btn-confirm {
+            flex: 1;
+            padding: 11px 16px;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(90deg, #fde047 0%, #fbbf24 100%);
+            color: #090d16;
+            font-family: inherit;
+            font-size: 0.94rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(251, 191, 36, 0.32);
+            white-space: nowrap;
+        }
+
+        .btn-confirm:active {
+            transform: scale(0.97);
+        }
+
+        .toast-popup {
+            position: fixed;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 120;
+            display: none;
+            padding: 9px 18px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(252, 211, 77, 0.45);
+            color: #fde68a;
+            font-size: 0.82rem;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.65);
+            white-space: nowrap;
+            pointer-events: none;
+        }
+
+        .toast-popup.show {
+            display: block;
+        }
+
+        @media (min-width: 640px) {
+            .stage-box { padding: 32px 24px 0; }
+            .studio-window { width: 148px; height: 98px; border-radius: 74px 74px 16px 16px; top: 16px; }
+            .seats-row { gap: 28px; }
+            .seat-slot { height: 278px; padding: 12px 14px 0; }
+            .character-avatar { width: 106px; height: 106px; }
+            .head-nametag { font-size: 0.84rem; padding: 3px 12px; max-width: 120px; }
+            .seat-left .head-nametag { margin-left: 18px; }
+            .seat-right .head-nametag { margin-right: 18px; }
+            .lamp-wrap { width: 38px; height: 68px; }
+            .seat-left .lamp-wrap { margin-right: -12px; }
+            .seat-right .lamp-wrap { margin-left: -12px; }
+            .lamp-cone { width: 155px; height: 180px; }
+            .monitor-screen { max-width: 96px; height: 68px; border-width: 3px; }
+            .monitor-base { width: 42px; }
+            .tablet-pad { width: 54px; height: 6px; }
+            .empty-chair { height: 66px; }
+            .shared-desk-top { height: 24px; }
+            .shared-desk-legs { padding: 0 56px; }
+            .effect-particles { bottom: 122px; }
+            .seat-left .effect-particles { right: 24px; }
+            .seat-right .effect-particles { left: 24px; }
+            .effect-word { font-size: 0.96rem; }
+            .status-btn { font-size: 0.85rem; padding: 9px 10px; }
+            .mini-link-btn { font-size: 0.8rem; padding: 7px 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== 1. 은은한 밤하늘 & 은하수 & 여린 별자리 배경 ==================== -->
+    <div class="sky-backdrop" aria-hidden="true">
+        <div class="milky-way"></div>
+        <div id="stars-layer"></div>
+
+        <svg class="constellation-svg" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice">
+            <!-- 북두칠성 -->
+            <polyline class="constellation-line" points="110,115 165,105 215,125 260,155 255,205 325,215 340,160" />
+            <circle class="constellation-star" cx="110" cy="115" r="2" />
+            <circle class="constellation-star" cx="165" cy="105" r="1.8" />
+            <circle class="constellation-star" cx="215" cy="125" r="1.9" />
+            <circle class="constellation-star" cx="260" cy="155" r="2.1" />
+            <circle class="constellation-star" cx="255" cy="205" r="1.7" />
+            <circle class="constellation-star" cx="325" cy="215" r="2" />
+            <circle class="constellation-star" cx="340" cy="160" r="1.8" />
+
+            <!-- 카시오페이아 -->
+            <polyline class="constellation-line" points="460,75 495,125 535,95 575,135 615,85" />
+            <circle class="constellation-star" cx="460" cy="75" r="1.9" />
+            <circle class="constellation-star" cx="495" cy="125" r="2" />
+            <circle class="constellation-star" cx="535" cy="95" r="1.8" />
+            <circle class="constellation-star" cx="575" cy="135" r="2" />
+            <circle class="constellation-star" cx="615" cy="85" r="1.9" />
+
+            <!-- 오리온자리 -->
+            <polygon class="constellation-line" points="760,90 855,100 820,175 845,255 750,245 790,175" />
+            <polyline class="constellation-line" points="790,175 805,175 820,175" />
+            <circle class="constellation-star" cx="760" cy="90" r="2.2" />
+            <circle class="constellation-star" cx="855" cy="100" r="2" />
+            <circle class="constellation-star" cx="790" cy="175" r="1.7" />
+            <circle class="constellation-star" cx="805" cy="175" r="1.7" />
+            <circle class="constellation-star" cx="820" cy="175" r="1.7" />
+            <circle class="constellation-star" cx="750" cy="245" r="2" />
+            <circle class="constellation-star" cx="845" cy="255" r="2.2" />
+        </svg>
+
+        <div id="shooting-stars-layer"></div>
+    </div>
+
+    <!-- ==================== 2. 최상단 고정 헤더 ('신김치 작업실' + 매일 자정 리셋 작업 시간) ==================== -->
+    <header class="app-header">
+        <h1 class="studio-title">신김치 작업실</h1>
+        <button type="button" id="work-timer-pill" class="work-timer-pill" onclick="handleTimerClick()" title="매일 자정 자동 초기화 (두 번 누르면 수동 초기화)">
+            <span class="timer-dot"></span>
+            <span class="timer-label">작업 시간</span>
+            <span id="work-timer-display">00:00:00</span>
+        </button>
+    </header>
+
+    <!-- ==================== 3. 메인 작업실 공간 ==================== -->
+    <main class="studio-main">
+        <div class="room-container">
+            <div class="stage-box">
+                <!-- 실시간 시간대 & 날씨 아치형 창문 (내부 텍스트 없음, 클릭 시 풍경 전환) -->
+                <div id="studio-window" class="studio-window sky-night" onclick="cycleWindowPreview()"></div>
+
+                <!-- 서로 마주 보는 2인 좌석 배치 -->
+                <div class="seats-row">
+                    <div id="seat-slot-1" class="seat-slot seat-left" onclick="openSeatModal(1)"></div>
+                    <div id="seat-slot-2" class="seat-slot seat-right" onclick="openSeatModal(2)"></div>
+                </div>
+
+                <!-- 두 사람이 함께 쓰는 긴 원목 작업 테이블 -->
+                <div class="shared-desk-wrap">
+                    <div id="shared-desk-top" class="shared-desk-top"></div>
+                    <div class="shared-desk-legs">
+                        <div class="desk-leg"></div>
+                        <div class="desk-leg"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 외곽 큰 테두리 없는 깔끔한 하단 컨트롤 영역 (앉은 자리만 노출) -->
+            <div id="controls-row" class="controls-row empty-all">
+                <div id="control-strip-1" class="seat-control-strip hidden"></div>
+                <div id="control-strip-2" class="seat-control-strip hidden"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== 4. 캐릭터 & 작가명 선택 모달 (여우, 고양이, 강아지, 앵무새) ==================== -->
+    <div id="seat-modal" class="modal-overlay" onclick="closeSeatModal()">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <button type="button" class="modal-close" onclick="closeSeatModal()">✕</button>
+            <h2 id="modal-heading" class="modal-heading">자리 앉기</h2>
+
+            <div class="char-grid">
+                <button type="button" class="char-btn" data-char="fox" onclick="selectCharacter('fox')">
+                    <div class="char-preview" id="preview-fox"></div>
+                    <span class="char-name">여우</span>
+                </button>
+                <button type="button" class="char-btn" data-char="cat" onclick="selectCharacter('cat')">
+                    <div class="char-preview" id="preview-cat"></div>
+                    <span class="char-name">고양이</span>
+                </button>
+                <button type="button" class="char-btn" data-char="dog" onclick="selectCharacter('dog')">
+                    <div class="char-preview" id="preview-dog"></div>
+                    <span class="char-name">강아지</span>
+                </button>
+                <button type="button" class="char-btn" data-char="parrot" onclick="selectCharacter('parrot')">
+                    <div class="char-preview" id="preview-parrot"></div>
+                    <span class="char-name">앵무새</span>
+                </button>
+            </div>
+
+            <div class="name-input-wrap">
+                <input type="text" id="artist-name-input" class="name-input" maxlength="10" placeholder="작가명 입력">
+                <p id="name-error" class="error-text">작가명을 입력해주세요</p>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" id="btn-leave" class="btn-leave" onclick="leaveSeat()">퇴근하기</button>
+                <button type="button" class="btn-confirm" onclick="confirmSeat()">앉기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 5. 토스트 알림 ==================== -->
+    <div id="toast-popup" class="toast-popup"></div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        /* --------------------------------------------------------------------------
+           1. Firebase Realtime Database 실시간 동기화 + 매일 자정(00:00) 자동 리셋 타이머
+           -------------------------------------------------------------------------- */
+        const FIREBASE_DB_URL = 'https://singimchi-sagak-default-rtdb.firebaseio.com/studio.json';
+        const STORAGE_KEY = 'shinkimchi_atelier_rtdb_cache_v1';
+
+        function getTodayDateKey() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        const defaultState = {
+            seats: {
+                1: { occupied: false, character: 'fox', name: '', status: 'work' },
+                2: { occupied: false, character: 'cat', name: '', status: 'work' }
+            },
+            elapsedSeconds: 0,
+            lastResetDate: getTodayDateKey(),
+            updatedAt: 0
+        };
+
+        let appState = loadLocalCache();
+        let currentModalSeat = 1;
+        let selectedChar = 'fox';
+        let timerResetPending = false;
+        let timerResetConfirmTimeout = null;
+        let lastLocalWriteTime = 0;
+
+        function normalizeState(rawObj) {
+            const today = getTodayDateKey();
+            if (!rawObj || typeof rawObj !== 'object') {
+                return JSON.parse(JSON.stringify(defaultState));
+            }
+            const s1 = { ...defaultState.seats[1], ...(rawObj.seats && rawObj.seats[1]) };
+            const s2 = { ...defaultState.seats[2], ...(rawObj.seats && rawObj.seats[2]) };
+            if (s1.character === 'bear') s1.character = 'fox';
+            if (s2.character === 'bear') s2.character = 'fox';
+
+            const savedDate = rawObj.lastResetDate || today;
+            const isNewDay = savedDate !== today;
+
+            return {
+                seats: { 1: s1, 2: s2 },
+                elapsedSeconds: isNewDay ? 0 : (Number(rawObj.elapsedSeconds) || 0),
+                lastResetDate: today,
+                updatedAt: Number(rawObj.updatedAt) || 0
+            };
+        }
+
+        function loadLocalCache() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return JSON.parse(JSON.stringify(defaultState));
+                return normalizeState(JSON.parse(raw));
+            } catch (e) {
+                return JSON.parse(JSON.stringify(defaultState));
+            }
+        }
+
+        function saveLocalCache() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {}
+        }
+
+        // Firebase Realtime Database에 현재 작업실 상태 업로드
+        async function syncStateToFirebase(pushFull = true) {
+            appState.updatedAt = Date.now();
+            lastLocalWriteTime = appState.updatedAt;
+            saveLocalCache();
+
+            try {
+                if (pushFull) {
+                    await fetch(FIREBASE_DB_URL, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(appState)
+                    });
+                } else {
+                    await fetch(FIREBASE_DB_URL, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            elapsedSeconds: appState.elapsedSeconds,
+                            lastResetDate: appState.lastResetDate,
+                            updatedAt: appState.updatedAt
+                        })
+                    });
+                }
+            } catch (e) {}
+        }
+
+        // Firebase Realtime Database에서 친구의 실시간 변경 사항 불러오기
+        async function pullStateFromFirebase() {
+            // 방금 내 기기에서 저장한 직후(1.5초 이내)에는 덮어쓰기 방지
+            if (Date.now() - lastLocalWriteTime < 1500) return;
+
+            try {
+                const res = await fetch(FIREBASE_DB_URL, { cache: 'no-store' });
+                if (!res.ok) return;
+                const remoteData = await res.json();
+
+                // DB가 아직 null이면 현재 초기 상태를 업로드
+                if (!remoteData) {
+                    await syncStateToFirebase(true);
+                    return;
+                }
+
+                const normalized = normalizeState(remoteData);
+                const prevSnapshot = JSON.stringify({
+                    seats: appState.seats,
+                    lastResetDate: appState.lastResetDate
+                });
+                const nextSnapshot = JSON.stringify({
+                    seats: normalized.seats,
+                    lastResetDate: normalized.lastResetDate
+                });
+
+                // 누적 시간은 두 기기 중 더 최신/큰 값을 기준으로 동기화
+                const timeDiff = Math.abs(normalized.elapsedSeconds - appState.elapsedSeconds);
+                if (prevSnapshot !== nextSnapshot || timeDiff >= 3) {
+                    appState = normalized;
+                    saveLocalCache();
+                    renderStudio();
+                }
+            } catch (e) {}
+        }
+
+        function startRealtimeSyncLoop() {
+            pullStateFromFirebase();
+            setInterval(pullStateFromFirebase, 2500);
+        }
+
+        // 매일 자정(00:00) 경과 여부 확인 및 자동 리셋
+        function checkMidnightReset() {
+            const today = getTodayDateKey();
+            if (appState.lastResetDate !== today) {
+                appState.lastResetDate = today;
+                appState.elapsedSeconds = 0;
+                syncStateToFirebase(false);
+                updateTimerUI();
+                showToast('자정이 되어 오늘의 작업 시간이 00:00:00으로 초기화되었습니다');
+                return true;
+            }
+            return false;
+        }
+
+        function formatWorkTime(totalSeconds) {
+            const hrs = Math.floor(totalSeconds / 3600);
+            const mins = Math.floor((totalSeconds % 3600) / 60);
+            const secs = totalSeconds % 60;
+            return [hrs, mins, secs].map(v => String(v).padStart(2, '0')).join(':');
+        }
+
+        function updateTimerUI() {
+            const pill = document.getElementById('work-timer-pill');
+            const display = document.getElementById('work-timer-display');
+            const isOccupied = appState.seats[1].occupied || appState.seats[2].occupied;
+
+            display.textContent = formatWorkTime(appState.elapsedSeconds);
+            if (isOccupied) {
+                pill.classList.add('running');
+            } else {
+                pill.classList.remove('running');
+            }
+        }
+
+        function startWorkTimerLoop() {
+            checkMidnightReset();
+            updateTimerUI();
+
+            setInterval(() => {
+                checkMidnightReset();
+
+                const isOccupied = appState.seats[1].occupied || appState.seats[2].occupied;
+                if (isOccupied) {
+                    appState.elapsedSeconds += 1;
+                    saveLocalCache();
+                    updateTimerUI();
+
+                    // 1번 자리(또는 단독 착석자)가 5초마다 Firebase에 누적 작업 시간 동기화
+                    const isTimeMaster = appState.seats[1].occupied || !appState.seats[1].occupied;
+                    if (isTimeMaster && appState.elapsedSeconds % 5 === 0) {
+                        syncStateToFirebase(false);
+                    }
+                }
+            }, 1000);
+        }
+
+        function handleTimerClick() {
+            if (appState.elapsedSeconds === 0) {
+                showToast('매일 자정(00:00)에 작업 시간이 자동으로 초기화됩니다');
+                return;
+            }
+            if (!timerResetPending) {
+                timerResetPending = true;
+                showToast('한 번 더 누르면 작업 시간이 수동 초기화됩니다');
+                if (timerResetConfirmTimeout) clearTimeout(timerResetConfirmTimeout);
+                timerResetConfirmTimeout = setTimeout(() => {
+                    timerResetPending = false;
+                }, 3000);
+            } else {
+                timerResetPending = false;
+                appState.elapsedSeconds = 0;
+                appState.lastResetDate = getTodayDateKey();
+                syncStateToFirebase(false);
+                updateTimerUI();
+                showToast('작업 시간이 00:00:00으로 초기화되었습니다');
+            }
+        }
+
+        /* --------------------------------------------------------------------------
+           2. 실시간 시간대 & 날씨 파스텔 벡터 일러스트 창문
+           -------------------------------------------------------------------------- */
+        let liveWeatherCondition = 'clear';
+        let windowPreviewIndex = 0;
+
+        const windowPreviewPresets = [
+            { mode: 'auto', label: '실시간 자동 풍경' },
+            { mode: 'manual', time: 'sunrise', weather: 'clear', label: '일출 · 맑음' },
+            { mode: 'manual', time: 'noon', weather: 'clear', label: '정오 · 맑음' },
+            { mode: 'manual', time: 'sunset', weather: 'cloudy', label: '노을 · 구름' },
+            { mode: 'manual', time: 'night', weather: 'rain', label: '밤 · 비' },
+            { mode: 'manual', time: 'night', weather: 'snow', label: '밤 · 눈' }
+        ];
+
+        function detectCurrentTimePhase() {
+            const hour = new Date().getHours();
+            const min = new Date().getMinutes();
+            const decimalHour = hour + min / 60;
+
+            if (decimalHour >= 5 && decimalHour < 8) return 'sunrise';
+            if (decimalHour >= 8 && decimalHour < 17) return 'noon';
+            if (decimalHour >= 17 && decimalHour < 19.5) return 'sunset';
+            return 'night';
+        }
+
+        function mapWmoCodeToWeather(code) {
+            if ([71, 73, 75, 77, 85, 86].includes(code)) return 'snow';
+            if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99].includes(code)) return 'rain';
+            if ([1, 2, 3, 45, 48].includes(code)) return 'cloudy';
+            return 'clear';
+        }
+
+        function renderStudioWindow() {
+            const winEl = document.getElementById('studio-window');
+            if (!winEl) return;
+
+            const preset = windowPreviewPresets[windowPreviewIndex];
+            const timePhase = preset.mode === 'auto' ? detectCurrentTimePhase() : preset.time;
+            const weather = preset.mode === 'auto' ? liveWeatherCondition : preset.weather;
+
+            winEl.className = `studio-window sky-${timePhase}`;
+
+            let skyIllustrationSVG = '';
+            if (timePhase === 'sunrise') {
+                skyIllustrationSVG = `
+                <svg viewBox="0 0 120 80" width="100%" height="100%" style="position:absolute;inset:0;z-index:1;">
+                    <defs>
+                        <radialGradient id="sunriseGlow" cx="35%" cy="75%" r="55%">
+                            <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95" />
+                            <stop offset="50%" stop-color="#fdba74" stop-opacity="0.45" />
+                            <stop offset="100%" stop-color="#fdba74" stop-opacity="0" />
+                        </radialGradient>
+                    </defs>
+                    <circle cx="42" cy="60" r="38" fill="url(#sunriseGlow)" />
+                    <circle cx="42" cy="60" r="13" fill="#fef08a" />
+                    <path d="M 0,68 Q 30,58 64,66 T 120,63 L 120,80 L 0,80 Z" fill="#31244d" opacity="0.72" />
+                </svg>`;
+            } else if (timePhase === 'noon') {
+                skyIllustrationSVG = `
+                <svg viewBox="0 0 120 80" width="100%" height="100%" style="position:absolute;inset:0;z-index:1;">
+                    <defs>
+                        <radialGradient id="noonGlow" cx="76%" cy="32%" r="45%">
+                            <stop offset="0%" stop-color="#fef9c3" stop-opacity="0.9" />
+                            <stop offset="55%" stop-color="#fde047" stop-opacity="0.3" />
+                            <stop offset="100%" stop-color="#fde047" stop-opacity="0" />
+                        </radialGradient>
+                    </defs>
+                    <circle cx="88" cy="26" r="28" fill="url(#noonGlow)" />
+                    <circle cx="88" cy="26" r="9.5" fill="#fef08a" />
+                    <g style="animation:cloudDrift 10s ease-in-out infinite;">
+                        <path d="M 16,38 Q 16,30 24,30 Q 28,23 37,26 Q 45,25 47,32 Q 53,33 52,38 Z" fill="rgba(255,255,255,0.75)" />
+                    </g>
+                    <path d="M 0,70 Q 38,61 75,68 T 120,65 L 120,80 L 0,80 Z" fill="#1e3a6e" opacity="0.58" />
+                </svg>`;
+            } else if (timePhase === 'sunset') {
+                skyIllustrationSVG = `
+                <svg viewBox="0 0 120 80" width="100%" height="100%" style="position:absolute;inset:0;z-index:1;">
+                    <defs>
+                        <radialGradient id="sunsetGlow" cx="68%" cy="72%" r="55%">
+                            <stop offset="0%" stop-color="#fde047" stop-opacity="0.92" />
+                            <stop offset="45%" stop-color="#fb923c" stop-opacity="0.45" />
+                            <stop offset="100%" stop-color="#fb923c" stop-opacity="0" />
+                        </radialGradient>
+                    </defs>
+                    <circle cx="80" cy="58" r="38" fill="url(#sunsetGlow)" />
+                    <circle cx="80" cy="58" r="12" fill="#fde047" />
+                    <path d="M 0,66 Q 34,58 68,66 T 120,62 L 120,80 L 0,80 Z" fill="#23163b" opacity="0.82" />
+                </svg>`;
+            } else {
+                skyIllustrationSVG = `
+                <svg viewBox="0 0 120 80" width="100%" height="100%" style="position:absolute;inset:0;z-index:1;">
+                    <defs>
+                        <radialGradient id="moonGlow" cx="35%" cy="35%" r="42%">
+                            <stop offset="0%" stop-color="#fef08a" stop-opacity="0.45" />
+                            <stop offset="100%" stop-color="#fef08a" stop-opacity="0" />
+                        </radialGradient>
+                    </defs>
+                    <circle cx="40" cy="28" r="24" fill="url(#moonGlow)" />
+                    <path d="M 38,18 A 11,11 0 1,0 50,35 A 8.5,8.5 0 1,1 38,18 Z" fill="#fde047" />
+                    <circle cx="78" cy="22" r="1.4" fill="#fef9c3" opacity="0.85" />
+                    <circle cx="92" cy="34" r="1.2" fill="#e0e7ff" opacity="0.7" />
+                    <circle cx="66" cy="44" r="1.1" fill="#fef08a" opacity="0.75" />
+                    <path d="M 0,68 Q 36,60 74,67 T 120,64 L 120,80 L 0,80 Z" fill="#091026" opacity="0.88" />
+                </svg>`;
+            }
+
+            let weatherHTML = '';
+            if (weather === 'cloudy' || weather === 'rain' || weather === 'snow') {
+                const cloudFill = timePhase === 'night'
+                    ? 'rgba(148, 163, 184, 0.28)'
+                    : 'rgba(255, 255, 255, 0.56)';
+                weatherHTML += `
+                <svg viewBox="0 0 120 80" width="100%" height="100%" style="position:absolute;inset:0;z-index:3;pointer-events:none;">
+                    <g style="animation:cloudDrift 8.5s ease-in-out infinite;">
+                        <path d="M 14,30 Q 14,22 22,22 Q 27,15 36,18 Q 44,17 46,24 Q 52,25 51,30 Z" fill="${cloudFill}" />
+                    </g>
+                    <g style="animation:cloudDrift 10.5s ease-in-out reverse infinite;">
+                        <path d="M 64,34 Q 64,27 71,27 Q 76,21 84,24 Q 91,23 93,29 Q 98,30 97,34 Z" fill="${cloudFill}" />
+                    </g>
+                </svg>`;
+            }
+
+            if (weather === 'rain') {
+                for (let i = 0; i < 12; i++) {
+                    const left = (i * 9) % 96;
+                    const delay = (i * 0.13).toFixed(2);
+                    weatherHTML += `<div class="win-raindrop" style="left:${left}%; animation-delay:${delay}s;"></div>`;
+                }
+            } else if (weather === 'snow') {
+                for (let i = 0; i < 12; i++) {
+                    const left = (i * 11) % 94;
+                    const delay = (i * 0.24).toFixed(2);
+                    weatherHTML += `<div class="win-snowflake" style="left:${left}%; animation-delay:${delay}s;"></div>`;
+                }
+            }
+
+            winEl.innerHTML = `
+                ${skyIllustrationSVG}
+                ${weatherHTML}
+                <div class="window-mullion-v"></div>
+                <div class="window-mullion-h"></div>
+                <div class="window-glass-glare"></div>
+            `;
+        }
+
+        function cycleWindowPreview() {
+            windowPreviewIndex = (windowPreviewIndex + 1) % windowPreviewPresets.length;
+            renderStudioWindow();
+            const current = windowPreviewPresets[windowPreviewIndex];
+            showToast(current.mode === 'auto' ? '창문: 실시간 날씨 자동 모드' : `창문 미리보기: ${current.label}`);
+        }
+
+        async function fetchLiveWeather(lat = 37.5665, lon = 126.9780) {
+            try {
+                const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`;
+                const res = await fetch(url);
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data && data.current_weather && typeof data.current_weather.weathercode === 'number') {
+                    liveWeatherCondition = mapWmoCodeToWeather(data.current_weather.weathercode);
+                    renderStudioWindow();
+                }
+            } catch (e) {}
+        }
+
+        function initWeatherAndClock() {
+            renderStudioWindow();
+            fetchLiveWeather();
+
+            if ('geolocation' in navigator) {
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        fetchLiveWeather(pos.coords.latitude, pos.coords.longitude);
+                    },
+                    () => {},
+                    { timeout: 4000 }
+                );
+            }
+
+            setInterval(renderStudioWindow, 60000);
+        }
+
+        /* --------------------------------------------------------------------------
+           3. 상태별 캐릭터 SVG (여우, 고양이, 강아지, 노란 앵무새)
+           -------------------------------------------------------------------------- */
+        function getStatusPropAndArmSVG(status, pawColor) {
+            if (status === 'search') {
+                return `
+                <g class="anim-search-arm">
+                    <path d="M 76,94 L 92,90 L 94,104 L 78,108 Z" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.2" />
+                    <path d="M 92,90 L 106,94 L 104,108 L 94,104 Z" fill="#E0F2FE" stroke="#94A3B8" stroke-width="1.2" />
+                    <circle cx="95" cy="82" r="7" fill="rgba(186,230,253,0.45)" stroke="#38BDF8" stroke-width="2.5" />
+                    <line x1="89" y1="87" x2="82" y2="94" stroke="#F59E0B" stroke-width="3" stroke-linecap="round" />
+                    <ellipse cx="72" cy="92" rx="11" ry="6.5" transform="rotate(10 72 92)" fill="${pawColor}" />
+                </g>`;
+            }
+
+            if (status === 'rest') {
+                return `
+                <g class="anim-rest-arm">
+                    <rect x="82" y="88" width="14" height="15" rx="3" fill="#34D399" />
+                    <path d="M 96,91 Q 102,91 102,95.5 Q 102,100 96,100" fill="none" stroke="#34D399" stroke-width="2.5" />
+                    <path d="M 86,84 Q 84,79 87,75" fill="none" stroke="#F8FAFC" stroke-width="1.6" stroke-linecap="round" opacity="0.75" />
+                    <path d="M 91,84 Q 93,79 90,75" fill="none" stroke="#F8FAFC" stroke-width="1.6" stroke-linecap="round" opacity="0.75" />
+                    <ellipse cx="73" cy="93" rx="11" ry="6.5" transform="rotate(8 73 93)" fill="${pawColor}" />
+                </g>`;
+            }
+
+            return `
+            <g class="anim-work-arm">
+                <ellipse cx="70" cy="90" rx="12" ry="7" transform="rotate(15 70 90)" fill="${pawColor}" />
+                <line x1="74" y1="88" x2="96" y2="104" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round" />
+                <polygon points="96,104 101,108 94,107" fill="#FFFFFF" />
+            </g>`;
+        }
+
+        function getCharacterSVG(type, status) {
+            const bodyAnim = status === 'search'
+                ? 'anim-search-body'
+                : status === 'rest'
+                    ? 'anim-rest-body'
+                    : 'anim-work-body';
+
+            const isResting = status === 'rest';
+
+            /* 1) 여우 (Warm Orange-Amber Fox) */
+            if (type === 'fox') {
+                const eyes = isResting
+                    ? `<path d="M 52,51 Q 56,54 60,51" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" />
+                       <path d="M 73,51 Q 77,54 81,51" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" />`
+                    : `<circle cx="56" cy="51" r="3.3" fill="#1E293B" />
+                       <circle cx="77" cy="51" r="3.3" fill="#1E293B" />
+                       <circle cx="57" cy="50" r="1.1" fill="#FFFFFF" />
+                       <circle cx="78" cy="50" r="1.1" fill="#FFFFFF" />`;
+
+                return `
+                <svg viewBox="0 0 120 120" width="100%" height="100%" style="overflow:visible;">
+                    <g class="${bodyAnim}">
+                        <path d="M 34,106 C 12,102 10,74 26,68 C 34,65 40,78 40,96 Z" fill="#EA7328" />
+                        <path d="M 16,78 C 14,72 20,66 26,68 C 28,73 23,78 16,78 Z" fill="#FFF7ED" />
+                        <path d="M 32,112 C 32,78 82,78 84,112 Z" fill="#93C5FD" />
+                        <path d="M 45,78 L 54,88 L 62,82 L 70,88 L 76,78 Z" fill="#FFF7ED" />
+                        <polygon points="32,45 34,12 54,34" fill="#EA7328" />
+                        <polygon points="33,24 34,12 42,21" fill="#3B1D0E" />
+                        <polygon points="37,41 38,22 50,34" fill="#FFF7ED" />
+                        <polygon points="62,34 80,12 83,45" fill="#EA7328" />
+                        <polygon points="73,21 80,12 81,24" fill="#3B1D0E" />
+                        <polygon points="65,34 77,22 79,41" fill="#FFF7ED" />
+                        <ellipse cx="58" cy="55" rx="30" ry="25" fill="#F28C38" />
+                        <path d="M 28,55 Q 42,54 55,61 Q 68,53 88,55 Q 84,78 58,80 Q 32,78 28,55 Z" fill="#FFF7ED" />
+                        <polygon points="27,55 35,63 43,57" fill="#FFF7ED" />
+                        <polygon points="89,55 81,63 73,57" fill="#FFF7ED" />
+                        ${eyes}
+                        <ellipse cx="70" cy="58" rx="4.2" ry="3" fill="#1E293B" />
+                        <path d="M 65,63 Q 68,66 70,63 Q 72,66 75,63" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" />
+                        <ellipse cx="48" cy="59" rx="4.2" ry="2.1" fill="#FB7185" opacity="0.65" />
+                    </g>
+                    ${getStatusPropAndArmSVG(status, '#F28C38')}
+                </svg>`;
+            }
+
+            /* 2) 고양이 (Cat) */
+            if (type === 'cat') {
+                const eyes = isResting
+                    ? `<path d="M 52,52 Q 56,55 60,52" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" />
+                       <path d="M 73,52 Q 77,55 81,52" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" />`
+                    : `<circle cx="56" cy="52" r="3.3" fill="#1E293B" />
+                       <circle cx="77" cy="52" r="3.3" fill="#1E293B" />
+                       <circle cx="57" cy="51" r="1.1" fill="#FFFFFF" />
+                       <circle cx="78" cy="51" r="1.1" fill="#FFFFFF" />`;
+
+                return `
+                <svg viewBox="0 0 120 120" width="100%" height="100%" style="overflow:visible;">
+                    <g class="${bodyAnim}">
+                        <path d="M 30,112 C 30,78 82,78 84,112 Z" fill="#A5B4FC" />
+                        <ellipse cx="58" cy="55" rx="30" ry="26" fill="#F8FAFC" />
+                        <polygon points="34,44 38,17 55,35" fill="#F8FAFC" />
+                        <polygon points="37,41 40,23 51,35" fill="#FBCFE8" />
+                        <polygon points="62,35 78,17 82,44" fill="#F8FAFC" />
+                        <polygon points="65,35 76,23 79,41" fill="#FBCFE8" />
+                        ${eyes}
+                        <polygon points="67,58 73,58 70,61" fill="#F472B6" />
+                        <path d="M 64,63 Q 67,66 70,62 Q 73,66 76,63" fill="none" stroke="#334155" stroke-width="1.8" stroke-linecap="round" />
+                        <line x1="82" y1="56" x2="94" y2="55" stroke="#94A3B8" stroke-width="1.5" stroke-linecap="round" />
+                        <line x1="82" y1="61" x2="94" y2="62" stroke="#94A3B8" stroke-width="1.5" stroke-linecap="round" />
+                        <ellipse cx="49" cy="59" rx="4.5" ry="2.3" fill="#F9A8D4" opacity="0.75" />
+                    </g>
+                    ${getStatusPropAndArmSVG(status, '#F8FAFC')}
+                </svg>`;
+            }
+
+            /* 3) 강아지 (Puppy) */
+            if (type === 'dog') {
+                const eyes = isResting
+                    ? `<path d="M 52,52 Q 56,55 60,52" fill="none" stroke="#291D16" stroke-width="2.2" stroke-linecap="round" />
+                       <path d="M 72,52 Q 76,55 80,52" fill="none" stroke="#291D16" stroke-width="2.2" stroke-linecap="round" />`
+                    : `<circle cx="56" cy="52" r="3.3" fill="#291D16" />
+                       <circle cx="76" cy="52" r="3.3" fill="#291D16" />
+                       <circle cx="57" cy="51" r="1.1" fill="#FFFFFF" />
+                       <circle cx="77" cy="51" r="1.1" fill="#FFFFFF" />`;
+
+                return `
+                <svg viewBox="0 0 120 120" width="100%" height="100%" style="overflow:visible;">
+                    <g class="${bodyAnim}">
+                        <path d="M 30,112 C 30,78 82,78 84,112 Z" fill="#34D399" />
+                        <ellipse cx="58" cy="55" rx="30" ry="26" fill="#F3D5B5" />
+                        <ellipse cx="68" cy="62" rx="14" ry="10.5" fill="#FFF8F0" />
+                        <ellipse cx="36" cy="54" rx="10" ry="18" transform="rotate(10 36 54)" fill="#B07D4F" />
+                        <ellipse cx="56" cy="45" rx="3" ry="1.5" fill="#B07D4F" />
+                        <ellipse cx="76" cy="45" rx="3" ry="1.5" fill="#B07D4F" />
+                        ${eyes}
+                        <ellipse cx="72" cy="58" rx="4.8" ry="3.3" fill="#291D16" />
+                        <path d="M 65,64 Q 71,70 77,64" fill="none" stroke="#291D16" stroke-width="2" stroke-linecap="round" />
+                        <path d="M 70,66 Q 72,72 74,66" fill="#FB7185" />
+                    </g>
+                    ${getStatusPropAndArmSVG(status, '#F3D5B5')}
+                </svg>`;
+            }
+
+            /* 4) 노란 앵무새 (Yellow Parrot) */
+            const parrotEyes = isResting
+                ? `<path d="M 51,50 Q 55,53 59,50" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round" />
+                   <path d="M 72,50 Q 76,53 80,50" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round" />`
+                : `<circle cx="55" cy="50" r="3.4" fill="#0F172A" />
+                   <circle cx="76" cy="50" r="3.4" fill="#0F172A" />
+                   <circle cx="56" cy="49" r="1.1" fill="#FFFFFF" />
+                   <circle cx="77" cy="49" r="1.1" fill="#FFFFFF" />`;
+
+            return `
+            <svg viewBox="0 0 120 120" width="100%" height="100%" style="overflow:visible;">
+                <g class="${bodyAnim}">
+                    <path d="M 48,28 Q 40,13 54,18 Q 58,11 62,22 Q 68,15 64,28 Z" fill="#FACC15" />
+                    <path d="M 32,112 C 32,78 82,78 84,112 Z" fill="#FACC15" />
+                    <path d="M 35,105 C 37,86 52,86 56,108 Z" fill="#FDE047" opacity="0.85" />
+                    <ellipse cx="58" cy="55" rx="28" ry="26" fill="#FDE047" />
+                    <ellipse cx="66" cy="58" rx="20" ry="17" fill="#FEF9C3" />
+                    ${parrotEyes}
+                    <circle cx="48" cy="58" r="4.8" fill="#FB923C" opacity="0.9" />
+                    <path d="M 72,55 Q 84,54 83,63 Q 78,66 72,63 Z" fill="#F97316" />
+                    <path d="M 73,62 Q 78,66 81,62 Z" fill="#EA580C" />
+                </g>
+                ${getStatusPropAndArmSVG(status, '#FACC15')}
+            </svg>`;
+        }
+
+        /* --------------------------------------------------------------------------
+           4. 모니터 캔버스 실시간 드로잉 SVG
+           -------------------------------------------------------------------------- */
+        function getMonitorContentSVG(seatNum, status) {
+            if (status === 'rest') {
+                return `
+                <svg viewBox="0 0 120 65" width="100%" height="100%">
+                    <rect width="120" height="65" fill="#0f172a" />
+                    <path d="M 56,16 A 16,16 0 1,0 72,42 A 12,12 0 1,1 56,16 Z" fill="#fde047" />
+                    <circle cx="78" cy="22" r="2" fill="#bae6fd" />
+                </svg>`;
+            }
+
+            if (status === 'search') {
+                return `
+                <svg viewBox="0 0 120 65" width="100%" height="100%">
+                    <rect x="10" y="10" width="44" height="45" rx="6" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2" />
+                    <circle cx="32" cy="26" r="8" fill="#bae6fd" />
+                    <line x1="18" y1="42" x2="46" y2="42" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round" />
+                    <rect x="64" y="10" width="46" height="20" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="2" />
+                    <rect x="64" y="35" width="46" height="20" rx="5" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2" />
+                </svg>`;
+            }
+
+            if (seatNum === 1) {
+                return `
+                <svg viewBox="0 0 120 65" width="100%" height="100%">
+                    <path class="sketch-path-a" d="M 38,44 L 46,16 L 56,44 L 33,27 L 60,27 Z" />
+                    <path class="sketch-path-b" d="M 76,16 A 16,16 0 1,0 92,42 A 12,12 0 1,1 76,16 Z" />
+                </svg>`;
+            }
+            return `
+            <svg viewBox="0 0 120 65" width="100%" height="100%">
+                <path class="sketch-path-a" d="M 46,46 C 24,32 28,14 46,24 C 64,14 68,32 46,46 Z" />
+                <path class="sketch-path-b" d="M 68,42 Q 70,28 80,30 Q 86,20 96,28 Q 106,30 102,42 Z" />
+            </svg>`;
+        }
+
+        function getEffectParticlesHTML(status) {
+            if (status === 'search') {
+                return `
+                <div class="effect-particles">
+                    <span class="effect-word search-color w1">음...</span>
+                    <span class="effect-word search-color w2">🔍</span>
+                </div>`;
+            }
+            if (status === 'rest') {
+                return `
+                <div class="effect-particles">
+                    <span class="effect-word rest-color w1">후우...</span>
+                    <span class="effect-word rest-color w2">💤</span>
+                </div>`;
+            }
+            return `
+            <div class="effect-particles">
+                <span class="effect-word w1">사각</span>
+                <span class="effect-word w2">사각... ✦</span>
+            </div>`;
+        }
+
+        /* --------------------------------------------------------------------------
+           5. 좌석(서로 마주 보는 대칭 구도), 테이블, 하단 컨트롤 렌더링
+           -------------------------------------------------------------------------- */
+        function renderStudio() {
+            const s1 = appState.seats[1];
+            const s2 = appState.seats[2];
+
+            const deskTop = document.getElementById('shared-desk-top');
+            deskTop.classList.remove('lit-left', 'lit-right', 'lit-both');
+            if (s1.occupied && s2.occupied) {
+                deskTop.classList.add('lit-both');
+            } else if (s1.occupied) {
+                deskTop.classList.add('lit-left');
+            } else if (s2.occupied) {
+                deskTop.classList.add('lit-right');
+            }
+
+            const controlsRow = document.getElementById('controls-row');
+            if (!s1.occupied && !s2.occupied) {
+                controlsRow.classList.add('empty-all');
+            } else {
+                controlsRow.classList.remove('empty-all');
+            }
+
+            [1, 2].forEach(num => {
+                const seat = appState.seats[num];
+                const slot = document.getElementById(`seat-slot-${num}`);
+                const ctrlStrip = document.getElementById(`control-strip-${num}`);
+                const isLeftSeat = num === 1;
+
+                if (!seat.occupied) {
+                    slot.classList.remove('occupied');
+                    const monitorHTML = `
+                        <div class="monitor-unit">
+                            <div class="monitor-screen off">OFF</div>
+                            <div class="monitor-neck"></div>
+                            <div class="monitor-base"></div>
+                        </div>`;
+                    const chairHTML = `<div class="empty-chair"></div>`;
+
+                    slot.innerHTML = `
+                        <div class="empty-badge-wrap">
+                            <div class="empty-badge">+ 빈자리</div>
+                        </div>
+                        <div class="desk-items-row empty-silhouette-group">
+                            ${isLeftSeat ? chairHTML + monitorHTML : monitorHTML + chairHTML}
+                        </div>
+                    `;
+
+                    ctrlStrip.classList.add('hidden');
+                    ctrlStrip.innerHTML = '';
+                } else {
+                    slot.classList.add('occupied');
+                    const status = seat.status || 'work';
+
+                    const monitorOccupiedHTML = `
+                        <div class="monitor-unit">
+                            <div class="monitor-screen on">
+                                <div class="monitor-topbar">
+                                    <span class="dot" style="background:#fb7185;"></span>
+                                    <span class="dot" style="background:#fbbf24;"></span>
+                                    <span class="dot" style="background:#34d399;"></span>
+                                </div>
+                                <div class="monitor-canvas">
+                                    ${getMonitorContentSVG(num, status)}
+                                </div>
+                            </div>
+                            <div class="monitor-neck"></div>
+                            <div class="tablet-pad"></div>
+                        </div>`;
+
+                    const lampHTML = `
+                        <div class="lamp-wrap">
+                            <div class="lamp-cone"></div>
+                            <div class="lamp-bulb-glow"></div>
+                            <svg width="100%" height="100%" viewBox="0 0 60 90">
+                                <path d="M 15,85 L 45,85" stroke="#B45309" stroke-width="5" stroke-linecap="round" />
+                                <path d="M 30,85 L 22,48 L 38,22" fill="none" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+                                <polygon points="26,18 50,14 54,28 22,28" fill="#FDE047" />
+                                <ellipse cx="38" cy="28" rx="14" ry="3.5" fill="#FEF9C3" />
+                            </svg>
+                        </div>`;
+
+                    const avatarHTML = `
+                        <div class="character-avatar">
+                            ${getCharacterSVG(seat.character, status)}
+                        </div>`;
+
+                    const characterZoneHTML = `
+                        <div class="character-zone">
+                            <div class="head-nametag">${escapeHTML(seat.name)}</div>
+                            <div class="character-body-row">
+                                ${isLeftSeat ? lampHTML + avatarHTML : avatarHTML + lampHTML}
+                            </div>
+                        </div>`;
+
+                    slot.innerHTML = `
+                        ${getEffectParticlesHTML(status)}
+                        <div class="desk-items-row">
+                            ${isLeftSeat ? characterZoneHTML + monitorOccupiedHTML : monitorOccupiedHTML + characterZoneHTML}
+                        </div>
+                    `;
+
+                    ctrlStrip.classList.remove('hidden');
+                    ctrlStrip.innerHTML = `
+                        <div class="status-btn-group">
+                            <button type="button" class="status-btn ${status === 'work' ? 'active-work' : ''}" onclick="setSeatStatus(${num}, 'work')">작업</button>
+                            <button type="button" class="status-btn ${status === 'search' ? 'active-search' : ''}" onclick="setSeatStatus(${num}, 'search')">조사</button>
+                            <button type="button" class="status-btn ${status === 'rest' ? 'active-rest' : ''}" onclick="setSeatStatus(${num}, 'rest')">휴식</button>
+                        </div>
+                        <div class="sub-actions-row">
+                            <button type="button" class="mini-link-btn" onclick="openSeatModal(${num})">캐릭터 변경</button>
+                            <button type="button" class="mini-link-btn leave" onclick="quickLeaveSeat(${num})">퇴근하기</button>
+                        </div>
+                    `;
+                }
+            });
+
+            updateTimerUI();
+        }
+
+        function setSeatStatus(seatNum, newStatus) {
+            if (!appState.seats[seatNum].occupied) return;
+            appState.seats[seatNum].status = newStatus;
+            renderStudio();
+            syncStateToFirebase(true);
+        }
+
+        function quickLeaveSeat(seatNum) {
+            const prevName = appState.seats[seatNum].name;
+            appState.seats[seatNum].occupied = false;
+            renderStudio();
+            syncStateToFirebase(true);
+            showToast(`${prevName} 작가님 퇴근했습니다`);
+        }
+
+        /* --------------------------------------------------------------------------
+           6. 모달 제어
+           -------------------------------------------------------------------------- */
+        function openSeatModal(seatNum) {
+            currentModalSeat = seatNum;
+            const seat = appState.seats[seatNum];
+            const input = document.getElementById('artist-name-input');
+            const err = document.getElementById('name-error');
+            const leaveBtn = document.getElementById('btn-leave');
+            const heading = document.getElementById('modal-heading');
+
+            err.classList.remove('show');
+
+            if (seat.occupied) {
+                heading.textContent = '캐릭터 · 이름 변경';
+                input.value = seat.name;
+                selectCharacter(seat.character);
+                leaveBtn.classList.add('show');
+            } else {
+                heading.textContent = '자리 앉기';
+                input.value = '';
+                selectCharacter(seatNum === 1 ? 'fox' : 'cat');
+                leaveBtn.classList.remove('show');
+            }
+
+            document.getElementById('seat-modal').classList.add('open');
+        }
+
+        function closeSeatModal() {
+            document.getElementById('seat-modal').classList.remove('open');
+        }
+
+        function selectCharacter(charType) {
+            selectedChar = charType;
+            document.querySelectorAll('.char-btn').forEach(btn => {
+                if (btn.dataset.char === charType) {
+                    btn.classList.add('selected');
+                } else {
+                    btn.classList.remove('selected');
+                }
+            });
+        }
+
+        function confirmSeat() {
+            const input = document.getElementById('artist-name-input');
+            const name = input.value.trim();
+
+            if (!name) {
+                document.getElementById('name-error').classList.add('show');
+                input.focus();
+                return;
+            }
+
+            const prevStatus = appState.seats[currentModalSeat].occupied
+                ? appState.seats[currentModalSeat].status
+                : 'work';
+
+            appState.seats[currentModalSeat] = {
+                occupied: true,
+                character: selectedChar,
+                name: name,
+                status: prevStatus || 'work'
+            };
+
+            renderStudio();
+            syncStateToFirebase(true);
+            closeSeatModal();
+            showToast(`${name} 작가님 착석`);
+        }
+
+        function leaveSeat() {
+            quickLeaveSeat(currentModalSeat);
+            closeSeatModal();
+        }
+
+        /* --------------------------------------------------------------------------
+           7. 밤하늘 별 & 별똥별 생성
+           -------------------------------------------------------------------------- */
+        function initStarrySky() {
+            const layer = document.getElementById('stars-layer');
+            const colors = ['#ffffff', '#e0e7ff', '#fef08a', '#bae6fd'];
+
+            for (let i = 0; i < 110; i++) {
+                const star = document.createElement('div');
+                const size = Math.random() < 0.78 ? (Math.random() * 1.4 + 0.8) : (Math.random() * 1.9 + 1.5);
+                const color = colors[Math.floor(Math.random() * colors.length)];
+
+                star.style.position = 'absolute';
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 88}%`;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.borderRadius = '50%';
+                star.style.backgroundColor = color;
+                star.style.opacity = '0.75';
+                star.style.boxShadow = `0 0 ${size * 1.6}px ${color}`;
+                star.style.animation = `twinkle ${3 + Math.random() * 3.8}s ease-in-out ${Math.random() * 4}s infinite`;
+
+                layer.appendChild(star);
+            }
+
+            setInterval(() => {
+                if (document.hidden) return;
+                const shootLayer = document.getElementById('shooting-stars-layer');
+                const meteor = document.createElement('div');
+                meteor.className = 'shooting-star';
+                meteor.style.top = `${Math.random() * 32}%`;
+                meteor.style.left = `${45 + Math.random() * 50}%`;
+                shootLayer.appendChild(meteor);
+                setTimeout(() => meteor.remove(), 1700);
+            }, 6500);
+        }
+
+        /* --------------------------------------------------------------------------
+           8. 유틸리티 & 초기화
+           -------------------------------------------------------------------------- */
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast-popup');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2200);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            ['fox', 'cat', 'dog', 'parrot'].forEach(type => {
+                const preview = document.getElementById(`preview-${type}`);
+                if (preview) preview.innerHTML = getCharacterSVG(type, 'work');
+            });
+
+            initStarrySky();
+            initWeatherAndClock();
+            renderStudio();
+            startWorkTimerLoop();
+            startRealtimeSyncLoop();
+
+            document.getElementById('artist-name-input').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    confirmSeat();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
